@@ -1,60 +1,53 @@
 # IALY 3D GIS – Quản lý công trình và đường dây 500 kV
 
-Ứng dụng web GIS (React + TypeScript + Vite) quản lý 3 công trình (Nhà máy Thủy điện Ialy, IMR, Trạm biến áp 500 kV mở rộng), 3 tuyến đường dây T1–T3 và 21 hồ sơ cột. Giao diện và chức năng chuyển nguyên từ bản Claude Artifact.
+Ứng dụng web GIS (React + TypeScript + Vite) quản lý công trình, tuyến đường dây 500 kV, trụ, thiết bị, kiểm tra, khiếm khuyết và công việc sửa chữa. Chuyển từ bản chạy trên Claude Artifact (bản ngày 20/12/2026).
+
+## Dữ liệu mẫu hiện có
+- 3 công trình: Nhà máy Thủy điện Ialy (NMTĐ IALY), Nhà máy Thủy điện Ialy mở rộng (NMTĐ IALY MR), Trạm biến áp 500 kV (TRẠM 500KV TĐ IALY).
+- 3 tuyến: **ĐDK 1L**, **ĐDK 2L**, **ĐDK 575** (trước đây T1, T2, T3), 21 hồ sơ trụ: Xà Pooc tích (đầu/cuối), 1L1–1L6, 2L1–2L6, VT1–VT5.
+- Thông số kỹ thuật của tuyến và trụ nhập theo tài liệu "thông số đường dây 500kV" (xem `src/data/seed.ts`).
+- Ảnh nền vệ tinh tĩnh và ảnh 3 công trình: `public/images/`.
 
 ## Chạy thử trên máy
-Yêu cầu: Node.js 18 trở lên.
-
+Yêu cầu Node.js 18 trở lên.
 ```bash
 npm install
 npm run dev        # mở địa chỉ hiển thị trong terminal (thường http://localhost:5173)
-```
-
-Kiểm tra và build:
-
-```bash
 npm run typecheck  # kiểm tra kiểu TypeScript
 npm run build      # tạo thư mục dist/
 npm run preview    # xem thử bản build
 ```
 
-## Triển khai lên GitHub và Vercel
-1. Tạo repository mới trên GitHub, rồi:
-   ```bash
-   git init && git add . && git commit -m "IALY 3D GIS"
-   git branch -M main
-   git remote add origin https://github.com/<tài-khoản>/<tên-repo>.git
-   git push -u origin main
-   ```
-2. Vào https://vercel.com/new, chọn repository vừa tạo. Vercel tự nhận Vite; `vercel.json` đã đặt sẵn `npm run build` và thư mục `dist`.
-3. Bấm **Deploy**. Không cần cấu hình biến môi trường.
+## Triển khai GitHub + Vercel
+1. Tạo repository trên GitHub, rồi `git init && git add . && git commit -m "IALY 3D GIS" && git branch -M main && git remote add origin <URL> && git push -u origin main`.
+2. Vào https://vercel.com/new, chọn repository, bấm **Deploy** (đã có `vercel.json`, không cần biến môi trường).
 
 ## Biến môi trường
-Không có biến nào bắt buộc. `.env.example` chỉ ghi chú: nếu sau này gắn backend, chỉ đưa giá trị công khai vào biến `VITE_*`; không đặt khóa bí mật vì mọi biến `VITE_*` đều nằm trong mã chạy trên trình duyệt.
+Không có biến nào bắt buộc. Không đặt khóa bí mật vào biến `VITE_*` vì chúng nằm trong mã chạy trên trình duyệt.
 
-## Lưu trữ dữ liệu – đọc kỹ
-- **Hiện tại chỉ lưu cục bộ**: toàn bộ hồ sơ lưu trong `localStorage` của từng trình duyệt (khóa `ialy3d_v1`). Hai máy khác nhau KHÔNG thấy dữ liệu của nhau. Xóa dữ liệu trình duyệt sẽ mất dữ liệu nếu chưa sao lưu.
-- Góc dưới bản đồ hiện “⚠ Chỉ lưu trên máy này”.
-- Ảnh tải lên được nén (tối đa 900 px) và lưu cùng hồ sơ trong trình duyệt; dung lượng localStorage khoảng 5 MB nên chỉ phù hợp số ít ảnh.
-- **Sao lưu / Khôi phục** (nút “Sao lưu”): sao chép JSON để lưu thành file, và dán lại để khôi phục. Nên sao lưu định kỳ.
-- **Xuất CSV**: Quản lý dữ liệu → Xuất danh sách cột.
-- **Muốn dùng chung nhiều máy** cần backend (Firebase/Firestore, Supabase, API riêng…). Bộ máy đã có sẵn lớp đồng bộ theo giao diện `db` (collection/doc/onSnapshot/set/delete), `assets` (upload/delete) và `user` (can). Viết adapter trong `src/services/platform.ts` để trả về các đối tượng đó là bật được đồng bộ; khi đó trạng thái đổi thành “☁ Đã đồng bộ”. Quy tắc bảo mật (ai được ghi) phải đặt ở phía backend, không đặt trong mã trình duyệt. Phần này chưa được cấu hình hay kiểm thử.
+## Lưu trữ – đọc kỹ
+- **Hiện chỉ lưu cục bộ**: hồ sơ lưu trong `localStorage` của từng trình duyệt (khóa `ialy3d_v1`); các máy KHÔNG thấy dữ liệu của nhau. Góc dưới bản đồ hiện "⚠ Chỉ lưu trên máy này".
+- Ảnh tải lên (kiểm tra, công trình) được nén và lưu cùng hồ sơ trong trình duyệt; dung lượng khoảng 5 MB nên chỉ phù hợp số ít ảnh.
+- **Sao lưu / Khôi phục** (nút "Sao lưu"): sao chép JSON để lưu file và dán lại để khôi phục. **Xuất CSV**: Quản lý dữ liệu → Xuất danh sách cột. Nên sao lưu định kỳ.
+- Muốn dùng chung nhiều máy cần backend (Firebase, Supabase, API riêng…). Bộ máy có sẵn lớp đồng bộ theo giao diện `db`, `assets`, `user`; viết adapter tại `src/services/platform.ts` để bật (chưa cấu hình, chưa thử với backend thật). Quy tắc quyền ghi phải đặt ở backend.
+- Khôi phục bản sao lưu từ trang Claude cũ: dữ liệu vào bình thường (mã T1/T2/T3 cũ tự đổi sang ĐDK 1L/2L/575); ảnh tải lên riêng trên trang cũ nằm trong kho Claude nên sẽ không hiện, riêng 3 ảnh công trình mặc định được giữ.
 
 ## Bản đồ
-- Nền ảnh vệ tinh ArcGIS World Imagery (không cần API key). Nếu tải ảnh thất bại, ứng dụng hiện thông báo và dùng nền lưới tọa độ dự phòng.
-- Đây là bản đồ 2D (SVG, chiếu Web Mercator). Chưa có chế độ 3D và chưa có địa hình thực.
-- Đường dây chỉ minh họa vị trí tuyến; không suy diễn chiều cao cột, độ võng hay thông số thiết kế.
+- Nền ảnh vệ tinh tĩnh (căn tọa độ theo trạm Ialy và trạm 500 kV, hướng Bắc ở trên) và ảnh ArcGIS World Imagery trực tuyến (không cần API key) phủ lên khi tải được. Khi trên máy chủ riêng tải được ArcGIS thì ảnh trực tuyến sẽ hiện trên ảnh tĩnh.
+- Bản đồ 2D (SVG, Web Mercator), chưa có 3D và địa hình. Đường dây chỉ minh họa vị trí tuyến.
+- Ảnh nền được chụp từ nguồn bản đồ trực tuyến của bên thứ ba: kiểm tra điều khoản sử dụng trước khi công bố rộng rãi.
 
 ## Cấu trúc
 ```
 index.html            vỏ trang
+public/images/        ảnh nền tĩnh và ảnh công trình
 src/main.tsx          điểm vào React
 src/App.tsx           bố cục + khởi tạo bản đồ một lần
 src/components/       Header, Sidebar, MapView, Overlays
-src/engine/app.ts     bộ máy bản đồ, hồ sơ, lưu trữ (chuyển từ Artifact)
-src/data/seed.ts      dữ liệu 3 công trình, 3 tuyến, 21 cột (có kiểu)
+src/engine/app.ts     bộ máy bản đồ, hồ sơ, kiểm tra, công việc (chuyển từ Artifact)
+src/data/seed.ts      dữ liệu mẫu + bộ đổi tên/thông số theo tài liệu
 src/types.ts          kiểu dữ liệu
 src/services/platform.ts   điểm nối backend/kho ảnh (hiện trả về null)
 src/styles.css        giao diện
 ```
-Lưu ý: `src/engine/app.ts` dùng `// @ts-nocheck` vì được chuyển nguyên từ mã JavaScript của bản Artifact; các phần còn lại kiểm tra kiểu nghiêm ngặt. Dần dần có thể tách engine thành component React có kiểu đầy đủ.
+`src/engine/app.ts` và `src/data/seed.ts` dùng `// @ts-nocheck` vì chuyển nguyên từ JavaScript của bản Artifact; phần còn lại kiểm tra kiểu nghiêm ngặt.

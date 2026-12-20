@@ -13,6 +13,7 @@ export default function Header() {
       <span style={{ flex: 1 }} />
       <button onClick={() => eng.fs()}>⛶ Toàn màn hình</button>
       <button onClick={() => eng.toggleSide()}>☰ Danh sách</button>
+      <button className="pr" onClick={() => eng.dash()}>📊 Tổng quan</button>
       <button onClick={() => eng.mgmt()}>🗂 Quản lý dữ liệu</button>
       <button className="pr" onClick={() => eng.bk()}>💾 Sao lưu</button>
     </header>

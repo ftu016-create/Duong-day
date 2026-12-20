@@ -1,7 +1,9 @@
 import * as eng from '../engine/app';
 
-const layers: [string, string][] = [
-  ['works', 'Công trình'], ['poles', 'Cột điện'], ['line', 'Tuyến đường dây'], ['labels', 'Nhãn tên cột'],
+// [khóa lớp, nhãn, bật mặc định]
+const layers: [string, string, boolean][] = [
+  ['works', 'Công trình', true], ['poles', 'Cột điện', true], ['line', 'Tuyến đường dây', true],
+  ['labels', 'Nhãn tên cột', true], ['cond', 'Tô màu theo tình trạng', false],
 ];
 
 export default function MapView() {
@@ -15,9 +17,9 @@ export default function MapView() {
       </div>
       <div className="lay">
         <b style={{ fontSize: 11, color: 'var(--ac)' }}>LỚP DỮ LIỆU</b>
-        {layers.map(([k, label]) => (
+        {layers.map(([k, label, on]) => (
           <label key={k}>
-            <input type="checkbox" defaultChecked onChange={(e) => eng.setLayer(k, e.currentTarget.checked)} />
+            <input type="checkbox" defaultChecked={on} onChange={(e) => eng.setLayer(k, e.currentTarget.checked)} />
             {label}
           </label>
         ))}
